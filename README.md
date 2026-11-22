@@ -19,18 +19,41 @@ irm https://raw.githubusercontent.com/huhonduk-glitch/my-claude-setup/main/setup
 | 스킬 | guideline-check · find-topics-lite · shorts-script · first-short-by-hand | 지침 점검 · 쇼츠 소재·대본·첫 편 (시스메이커) | 비공개 저장소 — `gh auth login` 해 둬야 받음 |
 | 스킬 | smartdaddy-video-edit | 녹화본 → 컷·자막·효과음·모션 카드 넣은 CapCut 초안 (스마트대디) | 비공개 저장소 smartdaddy-video-edit — `gh auth login` 필요 |
 | 스킬 | reverse-engineer-anything | 프로그램·앱 뜯어보기 (REA MCP 서버 포함) | npm `rea-agents` |
-| 플러그인 | superpowers | 질문 → 계획 → 테스트 순서로 개발 | [superpowers](https://github.com/huhonduk-glitch/superpowers) |
+| 플러그인 | superpowers | 질문 → 계획 → 테스트 순서로 개발 | 공식 장터 (예전 포크 [superpowers](https://github.com/huhonduk-glitch/superpowers)) |
 | 플러그인 | document-skills | 엑셀·워드·PPT·PDF | [anthropic-skills](https://github.com/huhonduk-glitch/anthropic-skills) |
 | 플러그인 | ui-ux-pro-max | 화면 스타일·색·글꼴 자료 | [ui-ux-pro-max-skill](https://github.com/huhonduk-glitch/ui-ux-pro-max-skill) |
 | 플러그인 | caveman | 답을 짧게 해서 사용량 아끼기 (`/caveman` 칠 때만 켜짐) | [caveman](https://github.com/huhonduk-glitch/caveman) |
 | 플러그인 | taste-skill | AI 티 안 나는 디자인 규칙 | [taste-skill](https://github.com/huhonduk-glitch/taste-skill) |
 | 플러그인 | claude-hud | 아래 상태줄에 사용량·진행 상황 | [claude-hud](https://github.com/huhonduk-glitch/claude-hud) |
 | 플러그인 | youtube-agent | 유튜브 대본(`/yt-script`)·제목·쇼츠 등 11개 | [youtube-agent-skill](https://github.com/huhonduk-glitch/youtube-agent-skill) |
+| 플러그인 | instagram-agent | 인스타 릴스 대본(`/ig-reel`)·캡션·캐러셀·프로필 점검 등 13개 | [instagram-agent-skill](https://github.com/huhonduk-glitch/instagram-agent-skill) |
+| 플러그인 | andrej-karpathy-skills | 시킨 곳만 · 필요한 만큼만 고치는 코딩 규칙 | [andrej-karpathy-skills](https://github.com/huhonduk-glitch/andrej-karpathy-skills) |
+| 플러그인 | i-have-adhd | 할 일을 짧게 나눠 하나씩 | [i-have-adhd](https://github.com/huhonduk-glitch/i-have-adhd) |
+| 플러그인 | lemo-opuscar | 코드로 그리는 그림 · 지도 · 모션그래픽 영상 | [lemo-opuscar](https://github.com/huhonduk-glitch/lemo-opuscar) |
 | 플러그인 | frontend-design | 개성 있는 화면 디자인 | 공식 장터 |
 | 플러그인 | context7 | 최신 공식 문서 찾아오기 (라이브러리 이름을 context7 서버로 보냄) | 공식 장터 |
 | 플러그인 | playwright | 진짜 브라우저를 열어 눌러 보며 확인 | 공식 장터 |
+| 플러그인 | vercel | Vercel 배포 · 환경변수 · 문서 | 공식 장터 |
 
 hwpx 스킬용으로 **파이썬 3.12 + lxml + python-hwpx**, 영상 편집 스킬용으로 **faster-whisper 등 패키지·크로미움·ffmpeg**도 함께 설치합니다.
+
+## MCP 서버
+
+모든 폴더에서 쓰도록 사용자 범위(`--scope user`)로 등록합니다. 주소만 등록하고 **로그인은 설치 뒤 Claude Code에서 `/mcp`로 하나씩** 합니다(로그인 정보는 어디에도 백업하지 않음).
+
+| 이름 | 하는 일 |
+|---|---|
+| google-drive · google-docs · google-sheets · google-slides | 구글 드라이브 · 문서 · 시트 · 슬라이드 |
+| notion | 노션 |
+| canva | 캔바(카드뉴스 · 썸네일) |
+| gamma | 감마(발표 자료) |
+| higgsfield · higgsfield-studio | 힉스필드(영상 · 그림) |
+| rea | 프로그램 뜯어보기 (REA 단계에서 함께 설치) |
+
+## 개인 설정 (비공개 저장소)
+
+CLAUDE.md · settings.json(훅 · 상태줄) · 잠자기 막기 훅 · 폴더별 기억은 **비공개 저장소 `my-claude-config`**에 따로 둡니다. `setup.ps1`이 맨 처음에 `gh` 로그인으로 그 저장소를 `~\my-claude-config`에 받아 `restore.ps1`을 **한 번만** 돌립니다(다시 하려면 `~\.claude\.my-claude-config-restored`를 지움).
+이 컴퓨터의 설정을 다시 백업하려면 `powershell -ExecutionPolicy Bypass -File "$HOME\my-claude-config\backup.ps1"` 또는 Claude Code에 "개인 설정 백업해 줘".
 
 ## 저장소를 열면 자동 설치
 
@@ -48,3 +71,4 @@ hwpx 스킬용으로 **파이썬 3.12 + lxml + python-hwpx**, 영상 편집 스�
 
 1. 원본 저장소를 내 GitHub에 포크
 2. `setup.ps1`에 한 줄 추가
+3. 새 MCP는 `setup.ps1`의 `$mcps` 목록에 이름과 주소 한 줄

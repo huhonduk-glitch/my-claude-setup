@@ -10,6 +10,22 @@ New-Item -ItemType Directory -Force $skills | Out-Null
 
 function Step($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 
+# 0. 개인 설정 (비공개 저장소 my-claude-config: CLAUDE.md · settings · 훅 · 폴더별 기억)
+# 플러그인보다 먼저 되살려야 뒤에서 설치하는 플러그인이 settings.json 에 함께 적힌다.
+# 처음 한 번만 되살린다. 다시 돌려도 새 컴퓨터에서 바꾼 설정을 예전 백업으로 덮지 않게
+Step '개인 설정: my-claude-config (비공개)'
+$cfg = Join-Path $HOME 'my-claude-config'
+if (Test-Path (Join-Path $cfg '.git')) { git -C $cfg pull --ff-only }
+elseif (Get-Command gh -ErrorAction SilentlyContinue) { gh repo clone "$me/my-claude-config" $cfg }
+$restored = Join-Path $HOME '.claude\.my-claude-config-restored'
+if (Test-Path $restored) {
+  Write-Host '개인 설정은 이미 되살렸음(다시 하려면 ~\.claude\.my-claude-config-restored 를 지우고 다시 실행)'
+} elseif (Test-Path (Join-Path $cfg 'restore.ps1')) {
+  powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $cfg 'restore.ps1')
+} else {
+  Write-Host '개인 설정은 건너뜀: gh auth login 후 다시 실행하세요.' -ForegroundColor Yellow
+}
+
 # 1. 스킬 (폴더째 넣는 것)
 Step '스킬: prompt-master, hwpxskill, grilling'
 foreach ($name in 'prompt-master', 'hwpxskill') {
@@ -57,15 +73,18 @@ if (Get-Command npx -ErrorAction SilentlyContinue) { npx -y rea-agents@6.7.0 set
 else { Write-Host 'Node.js가 없어 REA를 건너뜀: winget install OpenJS.NodeJS.LTS 후 다시 실행하세요.' -ForegroundColor Yellow }
 
 # 2. 플러그인 (내 GitHub 포크에서)
-Step '플러그인: superpowers, document-skills, ui-ux-pro-max, caveman, taste-skill'
+Step '플러그인: document-skills, ui-ux-pro-max, caveman, taste-skill, claude-hud, youtube-agent, instagram-agent, karpathy, i-have-adhd, lemo-opuscar'
 $plugins = @(
-  @{ repo = 'superpowers';         id = 'superpowers@superpowers-dev' },
-  @{ repo = 'anthropic-skills';    id = 'document-skills@anthropic-agent-skills' },
-  @{ repo = 'ui-ux-pro-max-skill'; id = 'ui-ux-pro-max@ui-ux-pro-max-skill' },
-  @{ repo = 'caveman';             id = 'caveman@caveman' },
-  @{ repo = 'taste-skill';         id = 'taste-skill@taste-skill' },
-  @{ repo = 'claude-hud';          id = 'claude-hud@claude-hud' },
-  @{ repo = 'youtube-agent-skill'; id = 'youtube-agent@youtube-agent-skill' }
+  @{ repo = 'anthropic-skills';       id = 'document-skills@anthropic-agent-skills' },
+  @{ repo = 'ui-ux-pro-max-skill';    id = 'ui-ux-pro-max@ui-ux-pro-max-skill' },
+  @{ repo = 'caveman';                id = 'caveman@caveman' },
+  @{ repo = 'taste-skill';            id = 'taste-skill@taste-skill' },
+  @{ repo = 'claude-hud';             id = 'claude-hud@claude-hud' },
+  @{ repo = 'youtube-agent-skill';    id = 'youtube-agent@youtube-agent-skill' },
+  @{ repo = 'instagram-agent-skill';  id = 'instagram-agent@instagram-agent-skill' },
+  @{ repo = 'andrej-karpathy-skills'; id = 'andrej-karpathy-skills@karpathy-skills' },
+  @{ repo = 'i-have-adhd';            id = 'i-have-adhd@i-have-adhd' },
+  @{ repo = 'lemo-opuscar';           id = 'lemo-opuscar@lemolab' }
 )
 foreach ($p in $plugins) {
   claude plugin marketplace add "$me/$($p.repo)"
@@ -73,10 +92,28 @@ foreach ($p in $plugins) {
 }
 
 # 공식 장터 플러그인
-Step '공식 플러그인: frontend-design, context7, playwright'
+Step '공식 플러그인: superpowers, frontend-design, context7, playwright, vercel'
 claude plugin marketplace add anthropics/claude-plugins-official
-foreach ($id in 'frontend-design', 'context7', 'playwright') {
+foreach ($id in 'superpowers', 'frontend-design', 'context7', 'playwright', 'vercel') {
   claude plugin install "$id@claude-plugins-official" --scope user
+}
+
+# MCP 서버 (모든 폴더에서 쓰게 user 범위). 로그인은 설치 뒤 Claude Code에서 /mcp 로 하나씩
+# 이미 있으면 "already exists"가 나오고 그대로 둔다. (rea 는 위 REA 단계에서 넣음)
+Step 'MCP: 구글 드라이브 · 문서 · 시트 · 슬라이드, 노션, 캔바, 감마, 힉스필드'
+$mcps = [ordered]@{
+  'google-drive'      = 'https://drivemcp.googleapis.com/mcp/v1'
+  'google-docs'       = 'https://docsmcp.googleapis.com/mcp/v1'
+  'google-sheets'     = 'https://sheetsmcp.googleapis.com/mcp/v1'
+  'google-slides'     = 'https://slidesmcp.googleapis.com/mcp/v1'
+  'notion'            = 'https://mcp.notion.com/mcp'
+  'canva'             = 'https://mcp.canva.com/mcp'
+  'gamma'             = 'https://mcp.gamma.app/mcp'
+  'higgsfield'        = 'https://claude-mcp.higgsfield.ai/mcp'
+  'higgsfield-studio' = 'https://mcp.higgsfield.ai/mcp'
+}
+foreach ($n in $mcps.Keys) {
+  claude mcp add --scope user --transport http $n $mcps[$n]
 }
 
 # claude-hud 상태줄 켜기 (/claude-hud:setup 과 같은 일)
