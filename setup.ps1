@@ -100,7 +100,7 @@ foreach ($id in 'superpowers', 'frontend-design', 'context7', 'playwright', 'ver
 
 # MCP 서버 (모든 폴더에서 쓰게 user 범위). 로그인은 설치 뒤 Claude Code에서 /mcp 로 하나씩
 # 이미 있으면 "already exists"가 나오고 그대로 둔다. (rea 는 위 REA 단계에서 넣음)
-Step 'MCP: 구글 드라이브 · 문서 · 시트 · 슬라이드, 노션, 캔바, 감마, 힉스필드'
+Step 'MCP: 구글 드라이브 · 문서 · 시트 · 슬라이드, 노션, 캔바, 감마, 힉스필드, 캐럿'
 $mcps = [ordered]@{
   'google-drive'      = 'https://drivemcp.googleapis.com/mcp/v1'
   'google-docs'       = 'https://docsmcp.googleapis.com/mcp/v1'
@@ -111,6 +111,8 @@ $mcps = [ordered]@{
   'gamma'             = 'https://mcp.gamma.app/mcp'
   'higgsfield'        = 'https://claude-mcp.higgsfield.ai/mcp'
   'higgsfield-studio' = 'https://mcp.higgsfield.ai/mcp'
+  # 캐럿(이미지 · 영상): MCP로 만든 것은 캐럿 크레딧 정가 차감, 앱 · 웹의 무제한 혜택은 MCP에 적용 안 됨(carat.im 공식 문서)
+  'carat'             = 'https://mcp.carat.im/mcp'
 }
 foreach ($n in $mcps.Keys) {
   claude mcp add --scope user --transport http $n $mcps[$n]
