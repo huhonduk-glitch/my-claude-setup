@@ -27,7 +27,7 @@ if (Test-Path $restored) {
 }
 
 # 1. 스킬 (폴더째 넣는 것)
-Step '스킬: prompt-master, hwpxskill, grilling'
+Step '스킬: prompt-master, hwpxskill, grilling, design-pick'
 foreach ($name in 'prompt-master', 'hwpxskill') {
   $dir = Join-Path $skills $name
   if (Test-Path $dir) { git -C $dir pull --ff-only }
@@ -38,6 +38,16 @@ if (-not (Test-Path $grill)) {
   $tmp = Join-Path $env:TEMP "mattpocock-skills-$(Get-Random)"
   git clone --depth 1 "https://github.com/$me/mattpocock-skills.git" $tmp
   Copy-Item -Recurse (Join-Path $tmp 'skills\productivity\grilling') $grill
+  Remove-Item -Recurse -Force $tmp
+}
+# design-pick: AI가 만든 PPT · 웹 · 발표가 다 비슷해 보이지 않게 고르는 디자인 팩 100종(Design Diversity, MIT).
+# 저장소가 커서 스킬 폴더만 받는다. 스킬 안에는 SKILL.md와 명세(마크다운)뿐, 실행 파일 없음(2026-11-30 확인)
+$dp = Join-Path $skills 'design-pick'
+if (-not (Test-Path $dp)) {
+  $tmp = Join-Path $env:TEMP "design-diversity-$(Get-Random)"
+  git clone --depth 1 --filter=blob:none --sparse "https://github.com/$me/design-diversity.git" $tmp
+  git -C $tmp sparse-checkout set skills/design-pick
+  Copy-Item -Recurse (Join-Path $tmp 'skills\design-pick') $dp
   Remove-Item -Recurse -Force $tmp
 }
 
@@ -73,7 +83,7 @@ if (Get-Command npx -ErrorAction SilentlyContinue) { npx -y rea-agents@6.7.0 set
 else { Write-Host 'Node.js가 없어 REA를 건너뜀: winget install OpenJS.NodeJS.LTS 후 다시 실행하세요.' -ForegroundColor Yellow }
 
 # 2. 플러그인 (내 GitHub 포크에서)
-Step '플러그인: document-skills, ui-ux-pro-max, caveman, taste-skill, claude-hud, youtube-agent, instagram-agent, karpathy, i-have-adhd, lemo-opuscar'
+Step '플러그인: document-skills, ui-ux-pro-max, caveman, taste-skill, claude-hud, youtube-agent, instagram-agent, karpathy, i-have-adhd, lemo-opuscar, ponytail'
 $plugins = @(
   @{ repo = 'anthropic-skills';       id = 'document-skills@anthropic-agent-skills' },
   @{ repo = 'ui-ux-pro-max-skill';    id = 'ui-ux-pro-max@ui-ux-pro-max-skill' },
@@ -84,7 +94,9 @@ $plugins = @(
   @{ repo = 'instagram-agent-skill';  id = 'instagram-agent@instagram-agent-skill' },
   @{ repo = 'andrej-karpathy-skills'; id = 'andrej-karpathy-skills@karpathy-skills' },
   @{ repo = 'i-have-adhd';            id = 'i-have-adhd@i-have-adhd' },
-  @{ repo = 'lemo-opuscar';           id = 'lemo-opuscar@lemolab' }
+  @{ repo = 'lemo-opuscar';           id = 'lemo-opuscar@lemolab' },
+  # ponytail: 가장 단순한 해법으로 짧게 쓰게 하는 플러그인. 매 턴 비용 기록을 내 컴퓨터에 남김(웹훅 주소를 넣지 않으면 밖으로 안 보냄)
+  @{ repo = 'ponytail';               id = 'ponytail@ponytail' }
 )
 foreach ($p in $plugins) {
   claude plugin marketplace add "$me/$($p.repo)"
