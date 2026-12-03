@@ -19,6 +19,7 @@ irm https://raw.githubusercontent.com/huhonduk-glitch/my-claude-setup/main/setup
 | 스킬 | guideline-check · find-topics-lite · shorts-script · first-short-by-hand | 지침 점검 · 쇼츠 소재·대본·첫 편 (시스메이커) | 비공개 저장소 — `gh auth login` 해 둬야 받음 |
 | 스킬 | smartdaddy-video-edit | 녹화본 → 컷·자막·효과음·모션 카드 넣은 CapCut 초안 (스마트대디) | 비공개 저장소 smartdaddy-video-edit — `gh auth login` 필요 |
 | 스킬 | reverse-engineer-anything | 프로그램·앱 뜯어보기 (REA MCP 서버 포함) | npm `rea-agents` |
+| 스킬 | design-pick | AI가 만든 PPT·웹·발표가 다 비슷해 보이지 않게 고르는 디자인 팩 100종 | [design-diversity](https://github.com/huhonduk-glitch/design-diversity) |
 | 플러그인 | superpowers | 질문 → 계획 → 테스트 순서로 개발 | 공식 장터 (예전 포크 [superpowers](https://github.com/huhonduk-glitch/superpowers)) |
 | 플러그인 | document-skills | 엑셀·워드·PPT·PDF | [anthropic-skills](https://github.com/huhonduk-glitch/anthropic-skills) |
 | 플러그인 | ui-ux-pro-max | 화면 스타일·색·글꼴 자료 | [ui-ux-pro-max-skill](https://github.com/huhonduk-glitch/ui-ux-pro-max-skill) |
@@ -30,12 +31,18 @@ irm https://raw.githubusercontent.com/huhonduk-glitch/my-claude-setup/main/setup
 | 플러그인 | andrej-karpathy-skills | 시킨 곳만 · 필요한 만큼만 고치는 코딩 규칙 | [andrej-karpathy-skills](https://github.com/huhonduk-glitch/andrej-karpathy-skills) |
 | 플러그인 | i-have-adhd | 할 일을 짧게 나눠 하나씩 | [i-have-adhd](https://github.com/huhonduk-glitch/i-have-adhd) |
 | 플러그인 | lemo-opuscar | 코드로 그리는 그림 · 지도 · 모션그래픽 영상 | [lemo-opuscar](https://github.com/huhonduk-glitch/lemo-opuscar) |
+| 플러그인 | ponytail | 가장 단순한 해법으로 짧게 쓰게 하기 | [ponytail](https://github.com/huhonduk-glitch/ponytail) |
+| 플러그인 | hwpx-docs · hwpx-docs-forms | 한글(.hwpx · .hwp) 문서 만들기 · 읽기 · 양식 채우기 · 공문 · 미리보기 | [hwpx-docs](https://github.com/huhonduk-glitch/hwpx-docs) |
+| 플러그인 | hwpx-docs-privacy | 문서 속 이름 · 연락처를 꼬리표로 가려 AI에 보여 주기 — **설치 뒤 꺼 둠**, 학교 문서 다룰 때만 `pv.py enable` + `claude plugin enable hwpx-docs-privacy@blackbuddle` | [hwpx-docs](https://github.com/huhonduk-glitch/hwpx-docs) |
+| 플러그인 | earshot | 말로 효과음 만들기(듣기 기능은 빼고 가볍게) | [earshot](https://github.com/huhonduk-glitch/earshot) |
 | 플러그인 | frontend-design | 개성 있는 화면 디자인 | 공식 장터 |
 | 플러그인 | context7 | 최신 공식 문서 찾아오기 (라이브러리 이름을 context7 서버로 보냄) | 공식 장터 |
 | 플러그인 | playwright | 진짜 브라우저를 열어 눌러 보며 확인 | 공식 장터 |
 | 플러그인 | vercel | Vercel 배포 · 환경변수 · 문서 | 공식 장터 |
 
 hwpx 스킬용으로 **파이썬 3.12 + lxml + python-hwpx**, 영상 편집 스킬용으로 **faster-whisper 등 패키지·크로미움·ffmpeg**도 함께 설치합니다.
+
+파이썬 도구는 **uv**로 설치합니다: **SkillSpector**(스킬 · 플러그인 보안 검사, NVIDIA 공식 저장소) · **Agent Reach**(유튜브 · 깃허브 · 웹 읽기, 공식 배포 zip — 로그인 채널은 켜지 않음) · **EarShot**(효과음, 내 포크). 이름이 같은 PyPI 패키지는 다른 프로젝트라 저장소 주소로만 설치합니다.
 
 ## MCP 서버
 

@@ -83,7 +83,7 @@ if (Get-Command npx -ErrorAction SilentlyContinue) { npx -y rea-agents@6.7.0 set
 else { Write-Host 'Node.js가 없어 REA를 건너뜀: winget install OpenJS.NodeJS.LTS 후 다시 실행하세요.' -ForegroundColor Yellow }
 
 # 2. 플러그인 (내 GitHub 포크에서)
-Step '플러그인: document-skills, ui-ux-pro-max, caveman, taste-skill, claude-hud, youtube-agent, instagram-agent, karpathy, i-have-adhd, lemo-opuscar, ponytail'
+Step '플러그인: document-skills, ui-ux-pro-max, caveman, taste-skill, claude-hud, youtube-agent, instagram-agent, karpathy, i-have-adhd, lemo-opuscar, ponytail, hwpx-docs, earshot'
 $plugins = @(
   @{ repo = 'anthropic-skills';       id = 'document-skills@anthropic-agent-skills' },
   @{ repo = 'ui-ux-pro-max-skill';    id = 'ui-ux-pro-max@ui-ux-pro-max-skill' },
@@ -96,12 +96,21 @@ $plugins = @(
   @{ repo = 'i-have-adhd';            id = 'i-have-adhd@i-have-adhd' },
   @{ repo = 'lemo-opuscar';           id = 'lemo-opuscar@lemolab' },
   # ponytail: 가장 단순한 해법으로 짧게 쓰게 하는 플러그인. 매 턴 비용 기록을 내 컴퓨터에 남김(웹훅 주소를 넣지 않으면 밖으로 안 보냄)
-  @{ repo = 'ponytail';               id = 'ponytail@ponytail' }
+  @{ repo = 'ponytail';               id = 'ponytail@ponytail' },
+  # hwpx-docs: 한글(.hwpx · .hwp) 문서 만들기 · 읽기 · 양식 채우기 · 공문 · 미리보기(AGPL-3.0). 파이썬 3.10 이상(아래 3단계)
+  @{ repo = 'hwpx-docs';              id = 'hwpx-docs@blackbuddle' },
+  @{ repo = 'hwpx-docs';              id = 'hwpx-docs-forms@blackbuddle' },
+  # 개인정보 보호(모든 창의 Read · Bash에 훅): 깔기만 하고 아래에서 끈다. 학교 문서 다룰 때만 pv.py enable + plugin enable
+  @{ repo = 'hwpx-docs';              id = 'hwpx-docs-privacy@blackbuddle' },
+  # earshot: 말로 효과음 만들기(MIT). earshot 명령이 PATH에 있어야 MCP가 뜸 → 아래 4단계 uv 도구에서 설치
+  @{ repo = 'earshot';                id = 'earshot@earshot' }
 )
 foreach ($p in $plugins) {
   claude plugin marketplace add "$me/$($p.repo)"
   claude plugin install $p.id --scope user
 }
+# 개인정보 보호는 꺼 둔 채로 시작(2026-12-03 결정: 학교 문서 다룰 때만 켜기)
+claude plugin disable hwpx-docs-privacy@blackbuddle
 
 # 공식 장터 플러그인
 Step '공식 플러그인: superpowers, frontend-design, context7, playwright, vercel'
@@ -165,6 +174,26 @@ if (Test-Path $py) {
   }
 } else {
   Write-Host '파이썬 설치를 확인하지 못했습니다. 터미널을 새로 열고 다시 실행해 보세요.' -ForegroundColor Yellow
+}
+
+# 4. 파이썬 도구(uv): SkillSpector(스킬 · 플러그인 보안 검사, NVIDIA 공식) · Agent Reach(유튜브 · 깃허브 · 웹 읽기, 공식 배포 zip) · EarShot(효과음, 내 포크 · 듣기 기능은 빼고 가볍게)
+# 이름이 같은 PyPI 패키지는 다른 프로젝트라 꼭 아래 주소로. Agent Reach는 로그인 채널(X · 인스타 등)을 켜지 않는다(크롬 로그인 복사)
+Step 'uv 도구: skillspector, agent-reach, earshot'
+if (Test-Path $py) {
+  & $py -m pip install --user --quiet uv
+  $uvUser = Join-Path $env:APPDATA 'Python\Python312\Scripts\uv.exe'
+  if (Test-Path $uvUser) { & $uvUser tool install uv }      # uv 를 ~\.local\bin 에 두어 PATH에서 찾게
+  $bin = Join-Path $HOME '.local\bin'
+  $uv = Join-Path $bin 'uv.exe'
+  if (Test-Path $uv) {
+    & $uv tool install --python 3.13 'git+https://github.com/NVIDIA/skillspector.git'
+    & $uv tool install 'https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip'
+    $ar = Join-Path $bin 'agent-reach.exe'
+    if (Test-Path $ar) { & $ar setup | Out-Null }
+    & $uv tool install "earshot[mcp] @ git+https://github.com/$me/earshot"
+  } else {
+    Write-Host 'uv 설치를 확인하지 못했습니다. 터미널을 새로 열고 다시 실행해 보세요.' -ForegroundColor Yellow
+  }
 }
 
 # 영상 편집 스킬용 ffmpeg
