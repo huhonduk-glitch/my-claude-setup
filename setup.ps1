@@ -137,6 +137,24 @@ foreach ($n in $mcps.Keys) {
   claude mcp add --scope user --transport http $n $mcps[$n]
 }
 
+# 학교 앱 보안 · 개인정보 검사 MCP (2026-12-13 코드 검토한 커밋으로 고정 — 새 버전은 다시 검토한 뒤 바꾼다)
+Step 'MCP: school-vibe-guard (학교 앱 보안 · 개인정보 검사)'
+$svg = Join-Path $HOME '.claude\mcp-servers\school-vibe-guard-mcp'
+if (-not (Test-Path (Join-Path $svg '.git'))) {
+  git clone -q https://github.com/BRT-cloud/school-vibe-guard-mcp.git $svg
+}
+git -C $svg checkout -q 7098813bf1f8f077e03eabb89a6ee40fe2dfb912
+$svgPy = Join-Path $svg '.venv\Scripts\python.exe'
+if (-not (Test-Path $svgPy) -and (Get-Command python -ErrorAction SilentlyContinue)) {
+  python -m venv (Join-Path $svg '.venv')
+  & $svgPy -m pip install -q -r (Join-Path $svg 'requirements.txt')
+}
+if (Test-Path $svgPy) {
+  claude mcp add -s user school-vibe-guard -e PYTHONIOENCODING=utf-8 -- $svgPy (Join-Path $svg 'server.py')
+} else {
+  Write-Host 'school-vibe-guard 건너뜀: Python 3.11+ 설치 후 다시 실행하세요.' -ForegroundColor Yellow
+}
+
 # claude-hud 상태줄 켜기 (/claude-hud:setup 과 같은 일)
 Step 'claude-hud 상태줄'
 $hud = Get-ChildItem (Join-Path $HOME '.claude\plugins\cache\claude-hud\claude-hud') -Directory -ErrorAction SilentlyContinue |
