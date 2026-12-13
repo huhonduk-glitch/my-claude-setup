@@ -194,7 +194,7 @@ if (Test-Path $py) {
   Write-Host '파이썬 설치를 확인하지 못했습니다. 터미널을 새로 열고 다시 실행해 보세요.' -ForegroundColor Yellow
 }
 
-# 4. 파이썬 도구(uv): SkillSpector(스킬 · 플러그인 보안 검사, NVIDIA 공식) · Agent Reach(유튜브 · 깃허브 · 웹 읽기, 공식 배포 zip) · EarShot(효과음, 내 포크 · 듣기 기능은 빼고 가볍게)
+# 4. 파이썬 도구(uv): SkillSpector(스킬 · 플러그인 보안 검사, NVIDIA 공식) · Agent Reach(유튜브 · 깃허브 · 웹 읽기, 공식 배포 zip) · EarShot(효과음, 내 포크 · 12-14부터 듣기 기능까지 — 영상 분석용, PyTorch 약 1GB)
 # 이름이 같은 PyPI 패키지는 다른 프로젝트라 꼭 아래 주소로. Agent Reach는 로그인 채널(X · 인스타 등)을 켜지 않는다(크롬 로그인 복사)
 Step 'uv 도구: skillspector, agent-reach, earshot'
 if (Test-Path $py) {
@@ -208,7 +208,7 @@ if (Test-Path $py) {
     & $uv tool install 'https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip'
     $ar = Join-Path $bin 'agent-reach.exe'
     if (Test-Path $ar) { & $ar setup | Out-Null }
-    & $uv tool install "earshot[mcp] @ git+https://github.com/$me/earshot"
+    & $uv tool install "earshot[mcp,listen,measure,images] @ git+https://github.com/$me/earshot"
   } else {
     Write-Host 'uv 설치를 확인하지 못했습니다. 터미널을 새로 열고 다시 실행해 보세요.' -ForegroundColor Yellow
   }
@@ -218,6 +218,27 @@ if (Test-Path $py) {
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
   Step 'ffmpeg'
   winget install --id Gyan.FFmpeg -e --silent --accept-package-agreements --accept-source-agreements
+}
+
+# 영상 분석 도구(12-14 사용자 「이거 깔자」 — 찾기 Agent Reach · 받기 yt-dlp · 보기 watch · 듣기 earshot · 만들기 OpenMontage)
+# 받은 영상은 분석 · 참고용으로만(남의 영상을 그대로 다시 올리지 않기 — 저작권)
+Step '영상 분석: yt-dlp · Deno · watch 플러그인 · OpenMontage'
+foreach ($id in 'yt-dlp.yt-dlp', 'DenoLand.Deno') {
+  winget install --id $id --exact --silent --accept-package-agreements --accept-source-agreements
+}
+claude plugin marketplace add bradautomates/claude-video
+claude plugin install watch@claude-video --scope user
+$om = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'OpenMontage'
+if (-not (Test-Path $om)) {
+  git clone -q https://github.com/OpenMontageInc/OpenMontage.git $om
+  Push-Location $om
+  py -3 -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -q 'pip>=26.2.2'
+  .\.venv\Scripts\python.exe -m pip install -q -r requirements.txt
+  Push-Location remotion-composer; npm install --no-audit --no-fund; Pop-Location
+  .\.venv\Scripts\python.exe -m pip install -q piper-tts
+  if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+  Pop-Location
 }
 
 # 같은 MCP를 제미나이(안티그래비티 · CLI) · Claude 데스크탑에도 넣기 (2026-12-13 사용자 「제미나이 · 다른 기기 데스크탑에서도 똑같은 MCP」)

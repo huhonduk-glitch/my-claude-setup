@@ -36,13 +36,18 @@ irm https://raw.githubusercontent.com/huhonduk-glitch/my-claude-setup/main/setup
 | 플러그인 | ponytail | 가장 단순한 해법으로 짧게 쓰게 하기 | [ponytail](https://github.com/huhonduk-glitch/ponytail) |
 | 플러그인 | hwpx-docs · hwpx-docs-forms | 한글(.hwpx · .hwp) 문서 만들기 · 읽기 · 양식 채우기 · 공문 · 미리보기 | [hwpx-docs](https://github.com/huhonduk-glitch/hwpx-docs) |
 | 플러그인 | hwpx-docs-privacy | 문서 속 이름 · 연락처를 꼬리표로 가려 AI에 보여 주기 — **설치 뒤 꺼 둠**, 학교 문서 다룰 때만 `pv.py enable` + `claude plugin enable hwpx-docs-privacy@blackbuddle` | [hwpx-docs](https://github.com/huhonduk-glitch/hwpx-docs) |
-| 플러그인 | earshot | 말로 효과음 만들기(듣기 기능은 빼고 가볍게) | [earshot](https://github.com/huhonduk-glitch/earshot) |
+| 플러그인 | earshot | 말로 효과음 만들기 · 영상 속 소리 듣고 설명(듣기 기능 포함, PyTorch 약 1GB) | [earshot](https://github.com/huhonduk-glitch/earshot) |
+| 플러그인 | watch | 영상 장면 사진 + 자막을 시간표로 맞춰 클로드가 직접 봄(`/watch`) | [bradautomates/claude-video](https://github.com/bradautomates/claude-video) |
 | 플러그인 | frontend-design | 개성 있는 화면 디자인 | 공식 장터 |
 | 플러그인 | context7 | 최신 공식 문서 찾아오기 (라이브러리 이름을 context7 서버로 보냄) | 공식 장터 |
 | 플러그인 | playwright | 진짜 브라우저를 열어 눌러 보며 확인 | 공식 장터 |
 | 플러그인 | vercel | Vercel 배포 · 환경변수 · 문서 | 공식 장터 |
 
 hwpx 스킬용으로 **파이썬 3.12 + lxml + python-hwpx**, 영상 편집 스킬용으로 **faster-whisper 등 패키지·크로미움·ffmpeg**도 함께 설치합니다.
+
+### 영상 분석 도구 (2026-12-14)
+
+찾기 **Agent Reach** → 받기 **yt-dlp**(winget, 유튜브용 Deno 함께) → 보기 **watch** → 듣기 **earshot** → 만들기 **[OpenMontage](https://github.com/OpenMontageInc/OpenMontage)**(AGPL, `문서\OpenMontage`에 받아 가상환경 · Remotion까지 설치, 유료 API 키는 `.env`에 직접 넣을 때만 씀). 받은 영상은 분석 · 참고용으로만 쓰고 남의 영상을 그대로 다시 올리지 않습니다(저작권). OpenMontage는 클로드 코드를 그 폴더에서 열고 시킵니다.
 
 파이썬 도구는 **uv**로 설치합니다: **SkillSpector**(스킬 · 플러그인 보안 검사, NVIDIA 공식 저장소) · **Agent Reach**(유튜브 · 깃허브 · 웹 읽기, 공식 배포 zip — 로그인 채널은 켜지 않음) · **EarShot**(효과음, 내 포크). 이름이 같은 PyPI 패키지는 다른 프로젝트라 저장소 주소로만 설치합니다.
 
