@@ -1,12 +1,12 @@
 ﻿# Claude Code에 깔린 MCP 목록을 다른 AI 도구에도 똑같이 넣기 (Windows PowerShell)
 # 쓰는 법: powershell -ExecutionPolicy Bypass -File sync-mcp.ps1   (setup.ps1 이 마지막에 돌린다)
 #
-# 원본: ~\.claude.json 의 mcpServers (Claude Code user 범위) + Playwright(플러그인이라 목록에 없어서 따로 넣음)
-# 넣는 곳 (있는 설정은 지우지 않고, 같은 이름만 바꿈 · 바꾸기 전에 .bak-날짜 로 남김):
-#   - 제미나이 안티그래비티: ~\.gemini\antigravity\mcp_config.json  (원격은 serverUrl)
-#   - 제미나이 CLI:          ~\.gemini\settings.json                (원격은 httpUrl)
-#   - Claude 데스크탑:       %APPDATA%\Claude\claude_desktop_config.json (이 파일은 내 컴퓨터에서 도는 MCP만 받음.
-#                            노션 · 캔바 같은 원격 MCP는 claude.ai 설정 → 커넥터에 한 번 넣으면 모든 기기에 뜬다)
+# 원본: ~\.claude.json 의 mcpServers (Claude Code user 범위) + Playwright/EarShot(플러그인·로컬 설치분 보강)
+# 넣는 곳 (있는 설정은 지우지 않고, 같은 이름만 바꿈 · 내용이 달라질 때만 .bak-날짜 로 남김):
+#   - 제미나이 안티그래비티 공통(CLI agy · 2.0 · IDE): ~\.gemini\config\mcp_config.json      (원격은 serverUrl)
+#   - 제미나이 안티그래비티 앱:                         ~\.gemini\antigravity\mcp_config.json (원격은 serverUrl)
+#   - 제미나이 CLI:                                     ~\.gemini\settings.json               (원격은 httpUrl)
+#   - Claude 데스크탑:                                  %APPDATA%\Claude\claude_desktop_config.json (내 컴퓨터 MCP만)
 # 로그인(구글 · 노션 · 캔바 등)은 각 도구에서 처음 쓸 때 한 번씩 한다. 비밀값은 옮기지 않는다(환경변수로 둔 키는 그대로 환경변수).
 
 $ErrorActionPreference = 'Stop'
@@ -22,15 +22,35 @@ function Read-Json($p) {
 }
 function Save-Json($p, $obj) {
   New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null
-  if (Test-Path $p) { Copy-Item $p "$p.bak-$stamp" }
-  [IO.File]::WriteAllText($p, ($obj | ConvertTo-Json -Depth 20), $utf8)
+  $newText = $obj | ConvertTo-Json -Depth 20
+  if (Test-Path $p) {
+    $oldText = [IO.File]::ReadAllText($p, $utf8)
+    if ($oldText -eq $newText) {
+      Write-Host "  변경 없음: $p"
+      return
+    }
+    Copy-Item $p "$p.bak-$stamp"
+  }
+  [IO.File]::WriteAllText($p, $newText, $utf8)
   Write-Host "  저장: $p"
 }
-function Set-Servers($cfg, $servers) {
+function Set-Servers($cfg, $servers, [bool]$keepDisabledFlag = $false) {
   if (-not $cfg.PSObject.Properties['mcpServers']) { $cfg | Add-Member mcpServers ([pscustomobject]@{}) }
   foreach ($k in $servers.Keys) {
+    $prevDisabled = $false
+    if ($keepDisabledFlag -and $cfg.mcpServers.PSObject.Properties[$k]) {
+      $oldEntry = $cfg.mcpServers.$k
+      if ($oldEntry.PSObject.Properties['disabled']) { $prevDisabled = [bool]$oldEntry.disabled }
+    }
     if ($cfg.mcpServers.PSObject.Properties[$k]) { $cfg.mcpServers.PSObject.Properties.Remove($k) }
-    $cfg.mcpServers | Add-Member $k $servers[$k]
+    $entry = $servers[$k]
+    if ($keepDisabledFlag -and -not $entry.PSObject.Properties['disabled']) {
+      $copy = [ordered]@{}
+      foreach ($prop in $entry.PSObject.Properties) { $copy[$prop.Name] = $prop.Value }
+      $copy['disabled'] = $prevDisabled
+      $entry = [pscustomobject]$copy
+    }
+    $cfg.mcpServers | Add-Member $k $entry
   }
 }
 
@@ -57,15 +77,29 @@ foreach ($p in $src.PSObject.Properties) {
 if (-not $stdio.Contains('playwright')) {
   $stdio['playwright'] = [pscustomobject]@{ command = 'cmd'; args = @('/c', 'npx', '-y', '@playwright/mcp@latest') }
 }
+$earshotExe = Join-Path $HOME '.local\bin\earshot.exe'
+if ((-not $stdio.Contains('earshot')) -and (Test-Path $earshotExe)) {
+  $stdio['earshot'] = [pscustomobject]@{
+    command = $earshotExe
+    args    = @('mcp')
+    env     = [pscustomobject]@{ EARSHOT_THREADS = '3' }
+  }
+}
 Write-Host ("내 컴퓨터 MCP {0}개: {1}" -f $stdio.Count, ($stdio.Keys -join ', '))
 Write-Host ("원격 MCP {0}개: {1}" -f $remote.Count, ($remote.Keys -join ', '))
 
-# 제미나이 안티그래비티
-$ag = Join-Path $HOME '.gemini\antigravity\mcp_config.json'
-$cfg = Read-Json $ag; $all = [ordered]@{}
-foreach ($k in $stdio.Keys) { $all[$k] = $stdio[$k] }
-foreach ($k in $remote.Keys) { $all[$k] = [pscustomobject]@{ serverUrl = $remote[$k] } }
-Set-Servers $cfg $all; Save-Json $ag $cfg
+# 제미나이 안티그래비티 공통(CLI agy · 2.0 · IDE) + 안티그래비티 앱
+foreach ($agPath in @(
+  (Join-Path $HOME '.gemini\config\mcp_config.json'),
+  (Join-Path $HOME '.gemini\antigravity\mcp_config.json')
+)) {
+  $cfg = Read-Json $agPath; $all = [ordered]@{}
+  foreach ($k in $stdio.Keys) { $all[$k] = $stdio[$k] }
+  foreach ($k in $remote.Keys) { $all[$k] = [pscustomobject]@{ serverUrl = $remote[$k] } }
+  $useDisabled = ($agPath -like '*\.gemini\config\mcp_config.json')
+  Set-Servers $cfg $all $useDisabled
+  Save-Json $agPath $cfg
+}
 
 # 제미나이 CLI
 $gc = Join-Path $HOME '.gemini\settings.json'

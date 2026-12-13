@@ -19,7 +19,7 @@ if (Test-Path (Join-Path $cfg '.git')) { git -C $cfg pull --ff-only }
 elseif (Get-Command gh -ErrorAction SilentlyContinue) { gh repo clone "$me/my-claude-config" $cfg }
 $restored = Join-Path $HOME '.claude\.my-claude-config-restored'
 if (Test-Path $restored) {
-  Write-Host '개인 설정은 이미 되살렸음(다시 하려면 ~\.claude\.my-claude-config-restored 를 지우고 다시 실행)'
+  Write-Host '개인 설정은 이미 되살렸음(최신 지침·기억·앱 동기화는 powershell -ExecutionPolicy Bypass -File "$HOME\my-claude-config\sync.ps1")'
 } elseif (Test-Path (Join-Path $cfg 'restore.ps1')) {
   powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $cfg 'restore.ps1')
 } else {

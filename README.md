@@ -64,16 +64,18 @@ hwpx 스킬용으로 **파이썬 3.12 + lxml + python-hwpx**, 영상 편집 스�
 
 | 도구 | 설정 파일 | 들어가는 것 |
 |---|---|---|
-| 제미나이 안티그래비티 | `~\.gemini\antigravity\mcp_config.json` | 전부 (원격은 `serverUrl`) |
+| 제미나이 안티그래비티 공통(`agy` CLI · IDE · 2.0) | `~\.gemini\config\mcp_config.json` | 전부 (원격은 `serverUrl`) |
+| 제미나이 안티그래비티 앱 | `~\.gemini\antigravity\mcp_config.json` | 전부 (원격은 `serverUrl`) |
 | 제미나이 CLI | `~\.gemini\settings.json` | 전부 (원격은 `httpUrl`) |
 | Claude 데스크탑 | `%APPDATA%\Claude\claude_desktop_config.json` | 내 컴퓨터에서 도는 MCP만 |
 
 Claude 데스크탑의 원격 MCP(구글 · 노션 · 캔바 · 감마 · 힉스필드)는 **claude.ai → 설정 → 커넥터**에 계정으로 한 번 넣으면 모든 기기에 뜹니다(스크립트가 끝에 주소 목록을 보여 줌). claude.ai 설정 → 스킬에 올린 스킬도 계정을 따라 모든 기기로 옵니다.
 
-## 개인 설정 (비공개 저장소)
+## 개인 설정 · 다중 기기 동기화 (비공개 저장소)
 
-CLAUDE.md · settings.json(훅 · 상태줄) · 잠자기 막기 훅 · 폴더별 기억은 **비공개 저장소 `my-claude-config`**에 따로 둡니다. `setup.ps1`이 맨 처음에 `gh` 로그인으로 그 저장소를 `~\my-claude-config`에 받아 `restore.ps1`을 **한 번만** 돌립니다(다시 하려면 `~\.claude\.my-claude-config-restored`를 지움).
-이 컴퓨터의 설정을 다시 백업하려면 `powershell -ExecutionPolicy Bypass -File "$HOME\my-claude-config\backup.ps1"` 또는 Claude Code에 "개인 설정 백업해 줘".
+CLAUDE.md · GEMINI.md · settings.json(훅 · 상태줄) · 잠자기 막기 훅 · 폴더별 기억은 **비공개 저장소 `my-claude-config`**에 따로 둡니다. `setup.ps1`이 맨 처음에 `gh` 로그인으로 그 저장소를 `~\my-claude-config`에 받아 `restore.ps1`을 돌립니다.
+- 다른 기기나 다른 계정에서 작업한 최신 지침 · 기억 · `my-apps` 앱 저장소를 이어받으려면: `powershell -ExecutionPolicy Bypass -File "$HOME\my-claude-config\sync.ps1"`
+- 작업을 마치고 설정 · 기억을 백업하며 미푸시 저장소가 없는지 점검하려면: `powershell -ExecutionPolicy Bypass -File "$HOME\my-claude-config\sync.ps1" -Push` (또는 `backup.ps1`)
 
 ## 저장소를 열면 자동 설치
 
