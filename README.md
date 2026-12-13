@@ -67,9 +67,9 @@ hwpx 스킬용으로 **파이썬 3.12 + lxml + python-hwpx**, 영상 편집 스�
 | 제미나이 안티그래비티 공통(`agy` CLI · IDE · 2.0) | `~\.gemini\config\mcp_config.json` | 전부 (원격은 `serverUrl`) |
 | 제미나이 안티그래비티 앱 | `~\.gemini\antigravity\mcp_config.json` | 전부 (원격은 `serverUrl`) |
 | 제미나이 CLI | `~\.gemini\settings.json` | 전부 (원격은 `httpUrl`) |
-| Claude 데스크탑 | `%APPDATA%\Claude\claude_desktop_config.json` | 내 컴퓨터에서 도는 MCP만 |
+| Claude 데스크탑 | `%APPDATA%\Claude\claude_desktop_config.json` | 전부 (원격은 `mcp-remote` 중계) |
 
-Claude 데스크탑의 원격 MCP(구글 · 노션 · 캔바 · 감마 · 힉스필드)는 **claude.ai → 설정 → 커넥터**에 계정으로 한 번 넣으면 모든 기기에 뜹니다(스크립트가 끝에 주소 목록을 보여 줌). claude.ai 설정 → 스킬에 올린 스킬도 계정을 따라 모든 기기로 옵니다.
+Claude 데스크탑의 원격 MCP(노션 · 캔바 · 감마 · 힉스필드 등)는 커넥터 설정 없이 [`mcp-remote`](https://github.com/punkpeye/mcp-remote) 중계(판 `0.18.1`로 고정 — 새 판은 확인 뒤 바꿈)로 MCP처럼 넣습니다. 처음 쓸 때 브라우저 로그인 창이 한 번 뜹니다. 구글 드라이브 · 문서 · 시트 · 슬라이드 주소는 자동 앱 등록(동적 클라이언트 등록)을 받지 않아 로그인이 안 될 수 있습니다 — 그때는 claude.ai의 공식 구글 드라이브 커넥터를 씁니다. claude.ai 설정 → 스킬에 올린 스킬은 계정을 따라 모든 기기로 옵니다.
 
 ## 개인 설정 · 다중 기기 동기화 (비공개 저장소)
 

@@ -6,7 +6,7 @@
 #   - 제미나이 안티그래비티 공통(CLI agy · 2.0 · IDE): ~\.gemini\config\mcp_config.json      (원격은 serverUrl)
 #   - 제미나이 안티그래비티 앱:                         ~\.gemini\antigravity\mcp_config.json (원격은 serverUrl)
 #   - 제미나이 CLI:                                     ~\.gemini\settings.json               (원격은 httpUrl)
-#   - Claude 데스크탑:                                  %APPDATA%\Claude\claude_desktop_config.json (내 컴퓨터 MCP만)
+#   - Claude 데스크탑:                                  %APPDATA%\Claude\claude_desktop_config.json (원격은 mcp-remote 중계 — 커넥터 설정 없이 MCP로)
 # 로그인(구글 · 노션 · 캔바 등)은 각 도구에서 처음 쓸 때 한 번씩 한다. 비밀값은 옮기지 않는다(환경변수로 둔 키는 그대로 환경변수).
 
 $ErrorActionPreference = 'Stop'
@@ -85,6 +85,11 @@ if ((-not $stdio.Contains('earshot')) -and (Test-Path $earshotExe)) {
     env     = [pscustomobject]@{ EARSHOT_THREADS = '3' }
   }
 }
+# Claude 데스크탑 설정 파일은 내 컴퓨터 MCP만 받으므로 원격은 mcp-remote 중계(로그인 창도 띄워 줌)로 넣는다.
+# 판이 자주 바뀌어 검토한 판으로 고정(2026-12-13: 원저자 geelen → punkpeye/mcp-remote 로 옮겨진 저장소, 별 1.7천). 새 판은 확인한 뒤 바꾼다.
+$bridgePkg = 'mcp-remote@0.18.1'
+function Bridge($url) { [pscustomobject]@{ command = 'cmd'; args = @('/c', 'npx', '-y', $bridgePkg, $url) } }
+
 Write-Host ("내 컴퓨터 MCP {0}개: {1}" -f $stdio.Count, ($stdio.Keys -join ', '))
 Write-Host ("원격 MCP {0}개: {1}" -f $remote.Count, ($remote.Keys -join ', '))
 
@@ -108,11 +113,11 @@ foreach ($k in $stdio.Keys) { $all[$k] = $stdio[$k] }
 foreach ($k in $remote.Keys) { $all[$k] = [pscustomobject]@{ httpUrl = $remote[$k] } }
 Set-Servers $cfg $all; Save-Json $gc $cfg
 
-# Claude 데스크탑 (내 컴퓨터 MCP만)
+# Claude 데스크탑 (원격은 mcp-remote 중계)
 $cd = Join-Path $env:APPDATA 'Claude\claude_desktop_config.json'
-$cfg = Read-Json $cd
-Set-Servers $cfg $stdio; Save-Json $cd $cfg
+$cfg = Read-Json $cd; $all = [ordered]@{}
+foreach ($k in $stdio.Keys) { $all[$k] = $stdio[$k] }
+foreach ($k in $remote.Keys) { $all[$k] = Bridge $remote[$k] }
+Set-Servers $cfg $all; Save-Json $cd $cfg
 
-Write-Host "`n끝. 각 앱을 다시 켜면 MCP가 보입니다." -ForegroundColor Cyan
-Write-Host 'Claude 데스크탑의 원격 MCP는 claude.ai → 설정 → 커넥터 → 「사용자 지정 커넥터 추가」에 아래 주소를 넣으세요(계정에 한 번이면 모든 기기):'
-foreach ($k in $remote.Keys) { Write-Host ("  {0,-18} {1}" -f $k, $remote[$k]) }
+Write-Host "`n끝. 각 앱을 다시 켜면 MCP가 보입니다. 원격 MCP(노션 · 캔바 등)는 처음 쓸 때 브라우저 로그인 창이 한 번 뜹니다." -ForegroundColor Cyan
