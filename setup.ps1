@@ -220,6 +220,14 @@ if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
   winget install --id Gyan.FFmpeg -e --silent --accept-package-agreements --accept-source-agreements
 }
 
+# 같은 MCP를 제미나이(안티그래비티 · CLI) · Claude 데스크탑에도 넣기 (2026-12-13 사용자 「제미나이 · 다른 기기 데스크탑에서도 똑같은 MCP」)
+Step 'MCP 복사: 제미나이 안티그래비티 · 제미나이 CLI · Claude 데스크탑'
+$sync = Join-Path $env:TEMP 'sync-mcp.ps1'
+try {
+  Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/$me/my-claude-setup/main/sync-mcp.ps1" -OutFile $sync
+  powershell -NoProfile -ExecutionPolicy Bypass -File $sync
+} catch { Write-Host "MCP 복사 건너뜀: $_" -ForegroundColor Yellow }
+
 # 설치 끝 표시: 저장소를 열 때 자동 설치(bootstrap.ps1)가 다시 돌지 않게
 $done = Join-Path $HOME '.claude\.my-claude-setup-done'
 Get-Date -Format s | Set-Content -Encoding ascii $done
