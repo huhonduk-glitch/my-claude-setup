@@ -56,6 +56,19 @@ hwpx 스킬용으로 **파이썬 3.12 + lxml + python-hwpx**, 영상 편집 스�
 | gamma | 감마(발표 자료) |
 | higgsfield · higgsfield-studio | 힉스필드(영상 · 그림) |
 | rea | 프로그램 뜯어보기 (REA 단계에서 함께 설치) |
+| school-vibe-guard | 학교 앱 보안 · 개인정보 검사 ([BRT-cloud/school-vibe-guard-mcp](https://github.com/BRT-cloud/school-vibe-guard-mcp), 코드 검토한 커밋 `7098813`으로 고정, Python 3.11+) |
+
+### 제미나이 · Claude 데스크탑에도 같은 MCP
+
+`setup.ps1` 마지막에 `sync-mcp.ps1`이 Claude Code의 MCP 목록(+ Playwright)을 그대로 옮겨 넣습니다. 있는 설정은 지우지 않고, 바꾸기 전 파일은 `.bak-날짜`로 남깁니다. MCP를 새로 깔았으면 `powershell -ExecutionPolicy Bypass -File sync-mcp.ps1`을 다시 돌리면 됩니다.
+
+| 도구 | 설정 파일 | 들어가는 것 |
+|---|---|---|
+| 제미나이 안티그래비티 | `~\.gemini\antigravity\mcp_config.json` | 전부 (원격은 `serverUrl`) |
+| 제미나이 CLI | `~\.gemini\settings.json` | 전부 (원격은 `httpUrl`) |
+| Claude 데스크탑 | `%APPDATA%\Claude\claude_desktop_config.json` | 내 컴퓨터에서 도는 MCP만 |
+
+Claude 데스크탑의 원격 MCP(구글 · 노션 · 캔바 · 감마 · 힉스필드)는 **claude.ai → 설정 → 커넥터**에 계정으로 한 번 넣으면 모든 기기에 뜹니다(스크립트가 끝에 주소 목록을 보여 줌). claude.ai 설정 → 스킬에 올린 스킬도 계정을 따라 모든 기기로 옵니다.
 
 ## 개인 설정 (비공개 저장소)
 
