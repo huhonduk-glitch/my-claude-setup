@@ -21,6 +21,8 @@ irm https://raw.githubusercontent.com/huhonduk-glitch/my-claude-setup/main/setup
 | 스킬 | reverse-engineer-anything | 프로그램·앱 뜯어보기 (REA MCP 서버 포함) | npm `rea-agents` |
 | 스킬 | design-pick | AI가 만든 PPT·웹·발표가 다 비슷해 보이지 않게 고르는 디자인 팩 100종 | [design-diversity](https://github.com/huhonduk-glitch/design-diversity) |
 | 플러그인 | superpowers | 질문 → 계획 → 테스트 순서로 개발 | 공식 장터 (예전 포크 [superpowers](https://github.com/huhonduk-glitch/superpowers)) |
+| 플러그인 | claude-code-setup | 내 코드를 보고 쓸 만한 훅 · 스킬 · MCP · 에이전트를 골라 줌 | 공식 장터(Anthropic) |
+| 플러그인 | claude-security | 공개 전에 보안 구멍 찾기 · 고치기(여러 에이전트가 코드 지도 → 공격 경로 확인) | 공식 장터(Anthropic) |
 | 플러그인 | document-skills | 엑셀·워드·PPT·PDF | [anthropic-skills](https://github.com/huhonduk-glitch/anthropic-skills) |
 | 플러그인 | ui-ux-pro-max | 화면 스타일·색·글꼴 자료 | [ui-ux-pro-max-skill](https://github.com/huhonduk-glitch/ui-ux-pro-max-skill) |
 | 플러그인 | caveman | 답을 짧게 해서 사용량 아끼기 (`/caveman` 칠 때만 켜짐) | [caveman](https://github.com/huhonduk-glitch/caveman) |

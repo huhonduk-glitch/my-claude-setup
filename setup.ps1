@@ -113,9 +113,9 @@ foreach ($p in $plugins) {
 claude plugin disable hwpx-docs-privacy@blackbuddle
 
 # 공식 장터 플러그인
-Step '공식 플러그인: superpowers, frontend-design, context7, playwright, vercel'
+Step '공식 플러그인: superpowers, frontend-design, context7, playwright, vercel, claude-code-setup, claude-security'
 claude plugin marketplace add anthropics/claude-plugins-official
-foreach ($id in 'superpowers', 'frontend-design', 'context7', 'playwright', 'vercel') {
+foreach ($id in 'superpowers', 'frontend-design', 'context7', 'playwright', 'vercel', 'claude-code-setup', 'claude-security') {
   claude plugin install "$id@claude-plugins-official" --scope user
 }
 
