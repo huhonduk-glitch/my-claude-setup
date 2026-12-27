@@ -241,6 +241,17 @@ if (-not (Test-Path $om)) {
   Pop-Location
 }
 
+# VoiceStudio: 내 컴퓨터 안에서 목소리 만들기 · 받아쓰기(AGPL-3.0, 2026-12-27 사용자 「다른 기기 · 모든 터미널에서」)
+# 공식 안내서의 스토어 판(마이크로소프트 서명). 스킬은 확인한 커밋(v0.6.3)으로 고정
+# 기본 목소리 모델(OmniVoice)은 비상업용(CC-BY-NC). 모델은 앱을 처음 켤 때 직접 고른다(약 5~10GB)
+Step 'VoiceStudio 앱 + 스킬'
+winget install --id 9PDMFM4FG106 --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity
+$vs = Join-Path $skills 'voicestudio'
+New-Item -ItemType Directory -Force $vs | Out-Null
+try {
+  Invoke-WebRequest -UseBasicParsing 'https://raw.githubusercontent.com/debpalash/VoiceStudio/ff6506738292e7e176636712f827606db72f66bd/skills/voicestudio/SKILL.md' -OutFile (Join-Path $vs 'SKILL.md')
+} catch { Write-Host "VoiceStudio 스킬 건너뜀: $_" -ForegroundColor Yellow }
+
 # 같은 MCP를 제미나이(안티그래비티 · CLI) · Claude 데스크탑에도 넣기 (2026-12-13 사용자 「제미나이 · 다른 기기 데스크탑에서도 똑같은 MCP」)
 Step 'MCP 복사: 제미나이 안티그래비티 · 제미나이 CLI · Claude 데스크탑'
 $sync = Join-Path $env:TEMP 'sync-mcp.ps1'

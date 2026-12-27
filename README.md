@@ -37,6 +37,7 @@ irm https://raw.githubusercontent.com/huhonduk-glitch/my-claude-setup/main/setup
 | 플러그인 | hwpx-docs · hwpx-docs-forms | 한글(.hwpx · .hwp) 문서 만들기 · 읽기 · 양식 채우기 · 공문 · 미리보기 | [hwpx-docs](https://github.com/huhonduk-glitch/hwpx-docs) |
 | 플러그인 | hwpx-docs-privacy | 문서 속 이름 · 연락처를 꼬리표로 가려 AI에 보여 주기 — **설치 뒤 꺼 둠**, 학교 문서 다룰 때만 `pv.py enable` + `claude plugin enable hwpx-docs-privacy@blackbuddle` | [hwpx-docs](https://github.com/huhonduk-glitch/hwpx-docs) |
 | 플러그인 | earshot | 말로 효과음 만들기 · 영상 속 소리 듣고 설명(듣기 기능 포함, PyTorch 약 1GB) | [earshot](https://github.com/huhonduk-glitch/earshot) |
+| 앱 · 스킬 | VoiceStudio | 내 컴퓨터 안에서 글을 목소리로 읽기 · 목소리 복제 · 받아쓰기(앱을 켜 둔 동안 사용, 모델 약 5~10GB는 처음 켤 때 선택, 기본 목소리 모델은 비상업용) | [VoiceStudio](https://github.com/debpalash/VoiceStudio) |
 | 플러그인 | watch | 영상 장면 사진 + 자막을 시간표로 맞춰 클로드가 직접 봄(`/watch`) | [bradautomates/claude-video](https://github.com/bradautomates/claude-video) |
 | 플러그인 | frontend-design | 개성 있는 화면 디자인 | 공식 장터 |
 | 플러그인 | context7 | 최신 공식 문서 찾아오기 (라이브러리 이름을 context7 서버로 보냄) | 공식 장터 |
